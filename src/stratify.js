@@ -33,19 +33,31 @@ export default function() {
         nodeByKey = new Map;
 
     if (path != null) {
-      const I = nodes.map((d, i) => normalize(path(d, i, data)));
-      const P = I.map(parentof);
-      const S = new Set(I).add("");
-      for (const i of P) {
-        if (!S.has(i)) {
-          S.add(i);
-          I.push(i);
-          P.push(parentof(i));
-          nodes.push(imputed);
-        }
+      // Canonical slash-path ids for every explicit record, plus the id of
+      // each path's immediate parent. A slash preceded by an odd number of
+      // backslashes is an escaped separator and stays part of its segment.
+      const ids = nodes.map((d, i) => normalize(path(d, i, data)));
+      const parents = ids.map(parentof);
+
+      // Close the path set over its parent relation. Whenever a parent path is
+      // not already an explicit node, infer it as an implicit parent: append it
+      // as a synthetic record and enqueue its own parent. The index loop reads
+      // the growing `parents` array, so every inferred level is visited until
+      // the virtual root ("") is reached. Explicit and inferred paths that
+      // share an id are merged through `known`, never duplicated.
+      const known = new Set(ids);
+      known.add("");
+      for (let k = 0; k < parents.length; ++k) {
+        const parentId = parents[k];
+        if (known.has(parentId)) continue;
+        known.add(parentId);
+        ids.push(parentId);
+        parents.push(parentof(parentId));
+        nodes.push(imputed);
       }
-      currentId = (_, i) => I[i];
-      currentParentId = (_, i) => P[i];
+
+      currentId = (_, i) => ids[i];
+      currentParentId = (_, i) => parents[i];
     }
 
     for (i = 0, n = nodes.length; i < n; ++i) {
@@ -76,16 +88,22 @@ export default function() {
 
     if (!root) throw new Error("no root");
 
-    // When imputing internal nodes, only introduce roots if needed.
-    // Then replace the imputed marker data with null.
+    // The inferred closure may place a chain of unary implicit nodes above the
+    // shallowest explicit-or-branching common ancestor. Collapse that chain so
+    // the returned root is the stable common root of the explicit paths; the
+    // collapsed implicit nodes stay detached and are never laid out.
     if (path != null) {
       while (root.data === imputed && root.children.length === 1) {
-        root = root.children[0], --n;
+        root = root.children[0];
+        --n;
       }
-      for (let i = nodes.length - 1; i >= 0; --i) {
+
+      // Implicit nodes carry no source datum; expose null as their data. This
+      // covers both the inferred nodes retained in the tree and the collapsed
+      // chain above the selected root.
+      for (let i = 0; i < nodes.length; ++i) {
         node = nodes[i];
-        if (node.data !== imputed) break;
-        node.data = null;
+        if (node.data === imputed) node.data = null;
       }
     }
 

@@ -330,8 +330,16 @@ The parent id accessor is invoked for each element in the input data passed to t
 
 If *path* is specified, sets the path accessor to the given function and returns this stratify operator. Otherwise, returns the current path accessor, which defaults to undefined. If a path accessor is set, the id and parentId arguments are ignored, and a unix-like hierarchy is computed on the slash-delimited strings returned by the path accessor, imputing parent nodes and ids as necessary.
 
+Paths are coerced to strings: a leading slash is added when missing, and a single trailing slash is removed unless it is immediately preceded by another slash. A slash preceded by an odd number of backslashes is an *escaped* separator and is treated as part of its segment (for example, `"/a\/b/c"` splits into the segments `a\/b` and `c`).
+
+For every path, the parent path is derived from the last unescaped slash. Any parent path that is not present in the input is inferred as an *implicit* parent node whose `data` is null; the closure of all inferred parents guarantees that explicit nodes and inferred nodes sharing a path are the same node, so the resulting tree has exactly one root, no duplicate ancestors and no orphan branches. Unary chains of implicit nodes above the shallowest explicit-or-branching common ancestor are collapsed, so the returned root is the stable common root of the paths: when the paths share a single chain prefix the root is the deepest shared ancestor (or the sole explicit node for a single path), and when several top-level branches are present the convergence point is the implicit root path `"/"`.
+
 ```js
-d3.stratify().path(d => d)(["a/b", "a/c"]); // nodes with id "/a", "/a/b", "/a/c"
+d3.stratify().path(d => d)(["a/b", "a/c"]); // root id "/a"; descendants "/a/b", "/a/c"
+d3.stratify().path(d => d.path)([
+  {path: "/assets/textures/a.png"},
+  {path: "/assets/models/b.glb"}
+]); // implicit root "/" with inferred "/assets" and its inferred children
 ```
 
 ### Cluster
