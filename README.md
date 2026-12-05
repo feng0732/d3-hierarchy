@@ -501,6 +501,18 @@ Divides the rectangular area specified by *x0*, *y0*, *x1*, *y1* vertically acco
 
 If the specified *node* has odd depth, delegates to [treemapSlice](#treemapSlice); otherwise delegates to [treemapDice](#treemapDice).
 
+<a name="treemapAlternate" href="#treemapAlternate">#</a> d3.<b>treemapAlternate</b>(<i>node</i>, <i>x0</i>, <i>y0</i>, <i>x1</i>, <i>y1</i>) · [Source](https://github.com/d3/d3-hierarchy/blob/main/src/treemap/alternate.js)
+
+Like [treemapSliceDice](#treemapSliceDice), this tiling method alternates horizontal and vertical subdivision with depth, so every node at the same depth is cut in a single direction (odd depths horizontally, even depths vertically). Unlike treemapSliceDice, sibling edges are computed from cumulative-value prefixes and the final sibling is pinned to the parent’s far edge, so the children tile the parent exactly with no floating-point gap or overlap. This keeps boundaries flush when a whole subtree is moved to a new depth and re-laid-out; siblings are always placed in their existing `children` array order, and zero- or tiny-value nodes collapse onto an edge as legal, non-inverted rectangles rather than producing `NaN` coordinates.
+
+<a name="treemapAlternate_horizontal" href="#treemapAlternate_horizontal">#</a> <i>treemapAlternate</i>.<b>horizontal</b>(<i>horizontalAt</i>) · [Source](https://github.com/d3/d3-hierarchy/blob/main/src/treemap/alternate.js)
+
+Returns a new alternating tiling method that controls which depths are cut horizontally. If *horizontalAt* is a function, it is invoked with each node’s depth and should return true for horizontal ([treemapSlice](#treemapSlice)) cuts; otherwise it is treated as an iterable of depths (such as a `Set`) that must be cut horizontally, with all other depths cut vertically. For example, to force a horizontal arrangement at depth 2 regardless of parity:
+
+```js
+treemap().tile(treemapAlternate.horizontal(new Set([2])));
+```
+
 <a name="treemapSquarify" href="#treemapSquarify">#</a> d3.<b>treemapSquarify</b>(<i>node</i>, <i>x0</i>, <i>y0</i>, <i>x1</i>, <i>y1</i>) · [Source](https://github.com/d3/d3-hierarchy/blob/main/src/treemap/squarify.js), [Examples](https://observablehq.com/@d3/treemap)
 
 Implements the [squarified treemap](https://www.win.tue.nl/~vanwijk/stm.pdf) algorithm by Bruls *et al.*, which seeks to produce rectangles of a given [aspect ratio](#squarify_ratio).
