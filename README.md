@@ -568,7 +568,16 @@ You must call [*root*.sum](#node_sum) before passing the hierarchy to the pack l
 
 <a name="pack_radius" href="#pack_radius">#</a> <i>pack</i>.<b>radius</b>([<i>radius</i>])
 
-If *radius* is specified, sets the pack layout’s radius accessor to the specified function and returns this pack layout. If *radius* is not specified, returns the current radius accessor, which defaults to null. If the radius accessor is null, the radius of each leaf circle is derived from the leaf *node*.value (computed by [*node*.sum](#node_sum)); the radii are then scaled proportionally to fit the [layout size](#pack_size). If the radius accessor is not null, the radius of each leaf circle is specified exactly by the function.
+If *radius* is specified, sets the pack layout’s radius accessor to the specified function and returns this pack layout. If *radius* is not specified, returns the current radius accessor, which defaults to null. If the radius accessor is null, the radius of each leaf circle is derived from the leaf *node*.value (computed by [*node*.sum](#node_sum)); if not null, the radius of each leaf circle is specified exactly by the function. How these radii are then treated depends on the layout’s [scale mode](#pack_scale): in the default *area* mode they are scaled proportionally to fit the [layout size](#pack_size), while in *fixed* mode they are used as physical units and are not scaled.
+
+<a name="pack_scale" href="#pack_scale">#</a> <i>pack</i>.<b>scale</b>([<i>scale</i>])
+
+If *scale* is specified, sets the pack layout’s scale mode and returns this pack layout. If *scale* is not specified, returns the current scale mode, which defaults to *area*. The following scale modes are supported:
+
+* `area` (default) — the **area view**. The hierarchy is packed at a natural scale and then scaled proportionally so that the root circle fits the [layout size](#pack_size), centered at its middle. Because every circle is multiplied by the same factor, the radius ratio between any two layers is preserved when the viewport changes, and padding is measured in viewport units. This mode works with either the value-derived leaf radii or an [explicit radius](#pack_radius) accessor.
+* `fixed` — the **fixed physical-radius view**. Leaf radii (from the [radius accessor](#pack_radius), or the value-derived default when it is null) and [padding](#pack_padding) are used exactly as specified, in physical units, and are never scaled to fit the viewport. The root circle is still centered in the layout size, so changing the viewport only recenters the packing without altering any radius.
+
+In both modes the root circle is centered on the layout size and every child remains nested within its parent circle. Throws an error if *scale* is neither `area` nor `fixed`.
 
 <a name="pack_size" href="#pack_size">#</a> <i>pack</i>.<b>size</b>([<i>size</i>])
 
@@ -576,7 +585,7 @@ If *size* is specified, sets this pack layout’s size to the specified two-elem
 
 <a name="pack_padding" href="#pack_padding">#</a> <i>pack</i>.<b>padding</b>([<i>padding</i>])
 
-If *padding* is specified, sets this pack layout’s padding accessor to the specified number or function and returns this pack layout. If *padding* is not specified, returns the current padding accessor, which defaults to the constant zero. When siblings are packed, tangent siblings will be separated by approximately the specified padding; the enclosing parent circle will also be separated from its children by approximately the specified padding. If an [explicit radius](#pack_radius) is not specified, the padding is approximate because a two-pass algorithm is needed to fit within the [layout size](#pack_size): the circles are first packed without padding; a scaling factor is computed and applied to the specified padding; and lastly the circles are re-packed with padding.
+If *padding* is specified, sets this pack layout’s padding accessor to the specified number or function and returns this pack layout. If *padding* is not specified, returns the current padding accessor, which defaults to the constant zero. When siblings are packed, tangent siblings will be separated by approximately the specified padding; the enclosing parent circle will also be separated from its children by approximately the specified padding. In the default [area scale mode](#pack_scale) the padding is approximate because a two-pass algorithm is needed to fit within the [layout size](#pack_size): the circles are first packed without padding; a scaling factor is computed and applied to the specified padding; and lastly the circles are re-packed with padding, so the padding is expressed in viewport units. In the [fixed scale mode](#pack_scale) the padding is applied exactly as a physical unit and is not scaled with the viewport.
 
 <a name="packSiblings" href="#packSiblings">#</a> d3.<b>packSiblings</b>(<i>circles</i>) · [Source](https://github.com/d3/d3-hierarchy/blob/main/src/pack/siblings.js)
 

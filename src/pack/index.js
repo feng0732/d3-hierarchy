@@ -3,6 +3,9 @@ import constant, {constantZero} from "../constant.js";
 import lcg from "../lcg.js";
 import {packSiblingsRandom} from "./siblings.js";
 
+const SCALE_AREA = "area",
+      SCALE_FIXED = "fixed";
+
 function defaultRadius(d) {
   return Math.sqrt(d.value);
 }
@@ -11,17 +14,25 @@ export default function() {
   var radius = null,
       dx = 1,
       dy = 1,
-      padding = constantZero;
+      padding = constantZero,
+      scale = SCALE_AREA;
 
   function pack(root) {
     const random = lcg();
     root.x = dx / 2, root.y = dy / 2;
-    if (radius) {
-      root.eachBefore(radiusLeaf(radius))
+    if (scale === SCALE_FIXED) {
+      // Fixed physical-radius mode: radii (and padding) are used as-is; the
+      // packing is centered on the viewport but never scaled to fit it.
+      root.eachBefore(radiusLeaf(radius || defaultRadius))
           .eachAfter(packChildrenRandom(padding, 0.5, random))
           .eachBefore(translateChild(1));
     } else {
-      root.eachBefore(radiusLeaf(defaultRadius))
+      // Area mode: pack at a natural scale first, then scale the whole
+      // hierarchy proportionally so the root circle fits the layout size.
+      // When padding is in effect, the first (padding-free) pass yields the
+      // natural root radius, from which the padding scaling factor and the
+      // final translation factor are derived (two-pass algorithm).
+      root.eachBefore(radiusLeaf(radius || defaultRadius))
           .eachAfter(packChildrenRandom(constantZero, 1, random))
           .eachAfter(packChildrenRandom(padding, root.r / Math.min(dx, dy), random))
           .eachBefore(translateChild(Math.min(dx, dy) / (2 * root.r)));
@@ -39,6 +50,20 @@ export default function() {
 
   pack.padding = function(x) {
     return arguments.length ? (padding = typeof x === "function" ? x : constant(+x), pack) : padding;
+  };
+
+  // Unified entry for choosing the packing scale:
+  // - "area" (default): adaptive scale; radii are derived from the leaf
+  //   values (or the radius accessor) and the whole layout is scaled to fit
+  //   the layout size, with padding measured in viewport units.
+  // - "fixed": fixed physical radii; radii and padding are used exactly as
+  //   specified and are never scaled to the viewport, while the root circle
+  //   stays centered in the layout size.
+  pack.scale = function(x) {
+    if (!arguments.length) return scale;
+    if (x !== SCALE_AREA && x !== SCALE_FIXED) throw new Error("invalid scale");
+    scale = x;
+    return pack;
   };
 
   return pack;
