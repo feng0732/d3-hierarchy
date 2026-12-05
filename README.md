@@ -544,7 +544,31 @@ If *round* is specified, enables or disables rounding according to the given boo
 
 <a name="partition_padding" href="#partition_padding">#</a> <i>partition</i>.<b>padding</b>([<i>padding</i>])
 
-If *padding* is specified, sets the padding to the specified number and returns this partition layout. If *padding* is not specified, returns the current padding, which defaults to zero. The padding is used to separate a node’s adjacent children.
+If *padding* is specified, sets the [inner](#partition_paddingInner) and [outer](#partition_paddingOuter) padding to the specified number or function and returns this partition layout. If *padding* is not specified, returns the current inner padding function, which defaults to the constant zero.
+
+<a name="partition_paddingInner" href="#partition_paddingInner">#</a> <i>partition</i>.<b>paddingInner</b>([<i>padding</i>])
+
+If *padding* is specified, sets the inner padding to the specified number or function and returns this partition layout. If *padding* is not specified, returns the current inner padding function, which defaults to the constant zero. If *padding* is a function, it is invoked for each node with children, being passed the current node. The inner padding is used to separate a node’s adjacent children horizontally; it also separates the title lanes of consecutive depths vertically, so title bars at different depths can carry different spacing through a depth-dependent accessor. The reserved gaps are fitted to the available rectangle: a padding larger than the parent, or a child narrower than its share, never produces a negative visible size or a reversed region, and every emitted boundary stays within its parent domain.
+
+<a name="partition_paddingOuter" href="#partition_paddingOuter">#</a> <i>partition</i>.<b>paddingOuter</b>([<i>padding</i>])
+
+If *padding* is specified, sets the [top](#partition_paddingTop), [right](#partition_paddingRight), [bottom](#partition_paddingBottom) and [left](#partition_paddingLeft) outer padding to the specified number or function and returns this partition layout. If *padding* is not specified, returns the current top padding function. The outer padding frames the nested canvas; opposite sides that exceed the canvas are fitted so the frame remains a valid rectangle strictly contained by the [size](#partition_size).
+
+<a name="partition_paddingTop" href="#partition_paddingTop">#</a> <i>partition</i>.<b>paddingTop</b>([<i>padding</i>])
+
+If *padding* is specified, sets the top outer padding to the specified number or function and returns this partition layout. If *padding* is not specified, returns the current top padding function, which defaults to the constant zero.
+
+<a name="partition_paddingRight" href="#partition_paddingRight">#</a> <i>partition</i>.<b>paddingRight</b>([<i>padding</i>])
+
+If *padding* is specified, sets the right outer padding to the specified number or function and returns this partition layout. If *padding* is not specified, returns the current right padding function, which defaults to the constant zero.
+
+<a name="partition_paddingBottom" href="#partition_paddingBottom">#</a> <i>partition</i>.<b>paddingBottom</b>([<i>padding</i>])
+
+If *padding* is specified, sets the bottom outer padding to the specified number or function and returns this partition layout. If *padding* is not specified, returns the current bottom padding function, which defaults to the constant zero.
+
+<a name="partition_paddingLeft" href="#partition_paddingLeft">#</a> <i>partition</i>.<b>paddingLeft</b>([<i>padding</i>])
+
+If *padding* is specified, sets the left outer padding to the specified number or function and returns this partition layout. If *padding* is not specified, returns the current left padding function, which defaults to the constant zero.
 
 ### Pack
 
