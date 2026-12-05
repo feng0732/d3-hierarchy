@@ -44,6 +44,7 @@ const tree = d3.treemap();
 * [Tree](#tree)
 * [Treemap](#treemap) ([Treemap Tiling](#treemap-tiling))
 * [Partition](#partition)
+* [Sunburst](#sunburst)
 * [Pack](#pack)
 
 ### Hierarchy
@@ -545,6 +546,43 @@ If *round* is specified, enables or disables rounding according to the given boo
 <a name="partition_padding" href="#partition_padding">#</a> <i>partition</i>.<b>padding</b>([<i>padding</i>])
 
 If *padding* is specified, sets the padding to the specified number and returns this partition layout. If *padding* is not specified, returns the current padding, which defaults to zero. The padding is used to separate a node’s adjacent children.
+
+### Sunburst
+
+The **sunburst layout** is the radial variant of the [partition layout](#partition): sibling weights are mapped to angles and depth is mapped to concentric rings, producing annular segments rather than rectangles. The root is anchored at the center, and each successive depth occupies the next ring outward, so the angular width of every sector is proportional to its value.
+
+<a name="sunburst" href="#sunburst">#</a> d3.<b>sunburst</b>() · [Source](https://github.com/d3/d3-hierarchy/blob/main/src/sunburst.js)
+
+Creates a new sunburst layout with the default settings.
+
+<a name="_sunburst" href="#_sunburst">#</a> <i>sunburst</i>(<i>root</i>)
+
+Lays out the specified *root* [hierarchy](#hierarchy), assigning the following properties on *root* and its descendants:
+
+* *node*.x0 - the start angle of the arc, in radians
+* *node*.y0 - the inner radius of the arc
+* *node*.x1 - the end angle of the arc, in radians
+* *node*.y1 - the outer radius of the arc
+
+The angles span [0, [*angle*](#sunburst_angle)] and the radii span [0, [*radius*](#sunburst_radius)]; a node at depth *d* occupies the ring [*radius* · *d* / (*height* + 1), *radius* · (*d* + 1) / (*height* + 1)]. Nodes with zero value are given a zero-width angle. Because shared boundaries between adjacent siblings and between rings are derived from the same values, the layout remains tileable (free of gaps and overlaps) even when [rounding](#sunburst_round) is enabled. The returned coordinates can be passed directly to [d3.arc](https://d3js.org/d3-shape/arc) to draw the sunburst.
+
+You must call [*root*.sum](#node_sum) before passing the hierarchy to the sunburst layout. You probably also want to call [*root*.sort](#node_sort) to order the hierarchy before computing the layout.
+
+<a name="sunburst_angle" href="#sunburst_angle">#</a> <i>sunburst</i>.<b>angle</b>([<i>angle</i>])
+
+If *angle* is specified, sets the total angular span of the layout, in radians, and returns this sunburst layout. If *angle* is not specified, returns the current angle, which defaults to 2π (a full circle).
+
+<a name="sunburst_radius" href="#sunburst_radius">#</a> <i>sunburst</i>.<b>radius</b>([<i>radius</i>])
+
+If *radius* is specified, sets the outer radius of the layout and returns this sunburst layout. If *radius* is not specified, returns the current radius, which defaults to 1.
+
+<a name="sunburst_round" href="#sunburst_round">#</a> <i>sunburst</i>.<b>round</b>([<i>round</i>])
+
+If *round* is specified, enables or disables rounding according to the given boolean and returns this sunburst layout. If *round* is not specified, returns the current rounding state, which defaults to false.
+
+<a name="sunburst_padding" href="#sunburst_padding">#</a> <i>sunburst</i>.<b>padding</b>([<i>padding</i>])
+
+If *padding* is specified, sets the padding to the specified number and returns this sunburst layout. If *padding* is not specified, returns the current padding, which defaults to zero. The padding is used to separate a node’s adjacent children.
 
 ### Pack
 

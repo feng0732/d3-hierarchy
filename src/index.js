@@ -5,6 +5,7 @@ export {default as packSiblings} from "./pack/siblings.js";
 export {default as packEnclose} from "./pack/enclose.js";
 export {default as partition} from "./partition.js";
 export {default as stratify} from "./stratify.js";
+export {default as sunburst} from "./sunburst.js";
 export {default as tree} from "./tree.js";
 export {default as treemap} from "./treemap/index.js";
 export {default as treemapBinary} from "./treemap/binary.js";
